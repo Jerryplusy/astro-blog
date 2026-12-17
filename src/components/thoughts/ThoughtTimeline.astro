@@ -1,0 +1,49 @@
+---
+import { Icon } from 'astro-theme/user'
+import { formatThoughtDate, formatThoughtTime, type Thought } from '@/utils/thoughts'
+
+interface Props {
+  thoughts: Thought[]
+}
+
+const { thoughts } = Astro.props
+---
+
+<aside
+  class='sticky top-24 hidden max-h-[calc(100vh-8rem)] overflow-y-auto pe-1 md:block'
+  aria-label='Thought timeline'
+>
+  <h2 class='mb-4 flex items-center text-lg font-medium'>
+    <Icon name='time' class='me-2' />
+    Timeline
+  </h2>
+  <div class='relative'>
+    <span class='absolute inset-y-3 start-3 w-px bg-border' aria-hidden='true'></span>
+    <ol class='list-none ps-0'>
+      {
+        thoughts.map((thought) => (
+          <li>
+            <a
+              class='group relative flex items-center gap-2 rounded-lg py-2 pe-2 text-foreground/75 transition-colors hover:bg-muted hover:text-foreground'
+              href={`#${thought.id}`}
+            >
+              <span
+                class='relative z-10 ms-2 size-2 shrink-0 rounded-full border border-border bg-background transition-colors group-hover:border-primary group-hover:bg-primary'
+                aria-hidden='true'
+              />
+              <time
+                class='font-mono text-xs tabular-nums'
+                datetime={thought.data.date.toISOString()}
+              >
+                {formatThoughtDate(thought.data.date)}
+              </time>
+              <span class='ms-auto font-mono text-xs tabular-nums opacity-60'>
+                {formatThoughtTime(thought.data.date)}
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</aside>

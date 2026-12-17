@@ -8,6 +8,7 @@ import { Button, Card, Icon, Label } from 'astro-theme/user'
 import PageLayout from '@/layouts/BaseLayout.astro'
 import Section from '@/components/home/Section.astro'
 import SkillLayout from '@/components/home/SkillLayout.astro'
+import { formatThoughtDate, getThoughts, sortThoughts, thoughtExcerpt } from '@/utils/thoughts'
 import config from '@/site-config'
 
 const languages = ['TypeScript', 'JavaScript', 'C/C++(OI)', 'Python(a bit)']
@@ -17,6 +18,7 @@ const backend = ['Nest.js', 'Express']
 const MAX_POSTS = 10
 const allPosts = await getBlogCollection()
 const allPostsByDate = sortMDByDate(allPosts).slice(0, MAX_POSTS)
+const recentThoughts = sortThoughts(await getThoughts()).slice(0, 3)
 const developer = '<Developer />'
 const imagePath = config.logo.src
 const images = import.meta.glob<{ default: ImageMetadata }>(
@@ -75,6 +77,54 @@ if (!images[imagePath])
               ))}
             </ul>
             <Button title='More posts' class='w-fit self-end' href='/blog' variant='ahead' />
+          </Section>
+        )
+      }
+      {
+        recentThoughts.length > 0 && (
+          <Section title='Thoughts'>
+            <ul class='flex flex-col gap-y-1.5 sm:gap-y-2'>
+              {recentThoughts.map((thought) => (
+                <li class='flex'>
+                  <a
+                    class='group flex w-full min-w-0 items-center gap-x-3 rounded-2xl border bg-background px-5 py-2.5 text-sm transition-colors hover:bg-muted'
+                    href={`/thoughts/${thought.id}`}
+                    data-astro-prefetch
+                  >
+                    <span class='min-w-[95px] shrink-0 font-mono text-xs tabular-nums text-muted-foreground'>
+                      {formatThoughtDate(thought.data.date)}
+                    </span>
+                    <span class='line-clamp-1 min-w-0 flex-grow text-muted-foreground transition-colors group-hover:text-foreground'>
+                      {thoughtExcerpt(thought.body ?? '', 72)}
+                    </span>
+                    <svg
+                      xmlns='http://www.w3.org/2000/svg'
+                      width='16'
+                      height='16'
+                      viewBox='0 0 24 24'
+                      fill='none'
+                      stroke-width='2.5'
+                      stroke-linecap='round'
+                      stroke-linejoin='round'
+                      class='shrink-0 stroke-muted-foreground transition-colors group-hover:stroke-primary'
+                    >
+                      <line
+                        x1='5'
+                        y1='12'
+                        x2='19'
+                        y2='12'
+                        class='translate-x-4 scale-x-0 transition-all duration-300 ease-in-out group-hover:translate-x-1 group-hover:scale-x-100'
+                      ></line>
+                      <polyline
+                        points='12 5 19 12 12 19'
+                        class='translate-x-0 transition-all duration-300 ease-in-out group-hover:translate-x-1'
+                      ></polyline>
+                    </svg>
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <Button title='More thoughts' class='w-fit self-end' href='/thoughts' variant='ahead' />
           </Section>
         )
       }

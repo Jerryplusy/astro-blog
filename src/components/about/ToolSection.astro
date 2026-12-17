@@ -10,7 +10,7 @@ interface Props {
   title: string
   tools: {
     name: string
-    description: string
+    description?: string
     href: string
     icon: Promise<typeof import('*.svg?raw')> | ImageMetadata
     darkIcon?: Promise<typeof import('*.svg?raw')> | ImageMetadata
@@ -80,7 +80,7 @@ function isImageMetadata(obj: unknown): obj is ImageMetadata {
             )}
             <div class='z-20 flex flex-col'>
               <div class='font-medium text-foreground'>{tool.name}</div>
-              <div class='font-normal'>{tool.description}</div>
+              {tool.description && <div class='font-normal'>{tool.description}</div>}
             </div>
           </div>
         </a>

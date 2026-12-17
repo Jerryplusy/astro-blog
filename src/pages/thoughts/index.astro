@@ -1,0 +1,57 @@
+---
+import { BackToTop } from 'astro-theme/components/pages'
+import { Button, Icon } from 'astro-theme/user'
+import PageLayout from '@/layouts/BaseLayout.astro'
+import ThoughtItem from '@/components/thoughts/ThoughtItem.astro'
+import ThoughtTimeline from '@/components/thoughts/ThoughtTimeline.astro'
+import { getThoughts, sortThoughts } from '@/utils/thoughts'
+
+export const prerender = true
+
+const thoughts = sortThoughts(await getThoughts())
+---
+
+<PageLayout meta={{ title: 'Thoughts' }}>
+  <Button title='Back' href='/' variant='back' />
+
+  <main class='mt-6 lg:mt-10'>
+    <header class='animate' id='content-header'>
+      <div class='mb-6 flex items-center justify-between gap-4'>
+        <h1 class='text-3xl font-medium'>Thoughts</h1>
+        <a
+          class='inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground'
+          href='/thoughts/rss.xml'
+          aria-label='RSS feed for thoughts'
+        >
+          <Icon name='rss' class='size-4' />
+          RSS
+        </a>
+      </div>
+    </header>
+
+    {
+      thoughts.length === 0 ? (
+        <p class='text-sm text-muted-foreground'>No thoughts yet.</p>
+      ) : (
+        <div class='grid items-start gap-x-8 md:grid-cols-[minmax(0,1fr)_14rem] lg:grid-cols-[minmax(0,1fr)_15rem] lg:gap-x-10'>
+          <section
+            class='animate min-w-0 max-w-[68ch]'
+            id='content'
+            aria-label='Thoughts'
+            data-pagefind-ignore
+          >
+            <ul class='flex list-none flex-col gap-y-3 ps-0'>
+              {thoughts.map((thought) => (
+                <ThoughtItem thought={thought} />
+              ))}
+            </ul>
+          </section>
+
+          <ThoughtTimeline {thoughts} />
+        </div>
+      )
+    }
+  </main>
+
+  {thoughts.length > 0 && <BackToTop header='content-header' content='content' />}
+</PageLayout>

@@ -1,0 +1,109 @@
+---
+import { render } from 'astro:content'
+
+import { BackToTop, TOC } from 'astro-theme/components/pages'
+import { Button } from 'astro-theme/user'
+import { cn } from 'astro-theme/utils'
+import PageLayout from '@/layouts/BaseLayout.astro'
+import {
+  formatThoughtDate,
+  formatThoughtTime,
+  getThoughts,
+  sortThoughts,
+  thoughtExcerpt,
+  thoughtTitle,
+  type Thought
+} from '@/utils/thoughts'
+import { integ } from '@/site-config'
+
+export const prerender = true
+
+export async function getStaticPaths() {
+  const thoughts = sortThoughts(await getThoughts())
+
+  return thoughts.map((thought) => ({
+    params: { id: thought.id },
+    props: { thought }
+  }))
+}
+
+interface Props {
+  thought: Thought
+}
+
+const { thought } = Astro.props
+const { Content, headings } = await render(thought)
+
+const meta = {
+  title: thoughtTitle(thought, 36),
+  description: thoughtExcerpt(thought.body ?? '', 160) || undefined,
+  articleDate: thought.data.date.toISOString()
+}
+---
+
+<PageLayout {meta}>
+  <Button title='Back' href='/thoughts' variant='back' />
+
+  <main class='mt-6 flex items-start gap-x-10 lg:mt-10'>
+    <article class='min-w-0 flex-1'>
+      <div class='animate' id='content-header'>
+        <div
+          class='flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs text-muted-foreground'
+        >
+          <time class='tabular-nums' datetime={thought.data.date.toISOString()}>
+            {formatThoughtDate(thought.data.date)}
+          </time>
+          <span aria-hidden='true'>·</span>
+          <span class='tabular-nums'>{formatThoughtTime(thought.data.date)}</span>
+          {thought.data.draft && <span class='text-red-500'>(Draft)</span>}
+        </div>
+      </div>
+
+      <div
+        class={cn('animate mt-8 max-w-none scroll-mt-24 overflow-x-hidden', integ.typography.class)}
+        id='content'
+      >
+        <Content />
+      </div>
+    </article>
+
+    <aside
+      class='sticky top-20 hidden max-h-[calc(100vh-7rem)] min-w-48 basis-60 shrink-0 overflow-y-auto md:block'
+      aria-label='Table of contents'
+    >
+      {
+        headings.length > 0 ? (
+          <TOC {headings} />
+        ) : (
+          <div>
+            <h2 class='font-medium'>TABLE OF CONTENTS</h2>
+            <ul class='mt-4'>
+              <li>
+                <div class='relative'>
+                  <span
+                    class='absolute inset-y-0 start-0 w-[2px] rounded bg-border'
+                    aria-hidden='true'
+                  />
+                  <a
+                    class='line-clamp-2 ms-2 py-1 ps-3 text-foreground/75 transition-colors hover:text-foreground'
+                    href='#content'
+                  >
+                    Content
+                  </a>
+                </div>
+              </li>
+            </ul>
+          </div>
+        )
+      }
+    </aside>
+  </main>
+
+  <BackToTop header='content-header' content='content' />
+</PageLayout>
+
+<style is:global>
+  #content :where(h1, h2, h3, h4, h5, h6) {
+    scroll-margin-top: 6rem;
+  }
+</style>

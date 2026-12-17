@@ -57,4 +57,13 @@ const docs = defineCollection({
     })
 })
 
-export const collections = { blog, docs }
+const thoughts = defineCollection({
+  loader: glob({ base: './src/content/thoughts', pattern: '**/*.md' }),
+  schema: () =>
+    z.object({
+      date: z.coerce.date(),
+      draft: z.boolean().default(false)
+    })
+})
+
+export const collections = { blog, docs, thoughts }
